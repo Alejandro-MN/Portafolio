@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alejandro Mayo Narváez – Ingeniero en Sistemas</title>
+    <meta name="description"
+        content="Portafolio profesional de Alejandro Mayo Narváez: Ingeniero en Sistemas, desarrollador y especialista en infraestructura TI." />
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --card: #111826cc;
+            --muted: #a1b0c7;
+            --text: #e9f1ff;
+            --accent: #4be1ff;
+            --accent2: #a86bff;
+            --glow: 0 0 20px rgba(75, 225, 255, .35), 0 0 60px rgba(168, 107, 255, .25);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+            background: radial-gradient(1200px 800px at 80% -10%, rgba(75, 225, 255, .18), transparent 60%),
+                radial-gradient(1000px 700px at -10% 30%, rgba(168, 107, 255, .12), transparent 60%),
+                var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Canvas de partículas (fondo) */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            filter: contrast(105%) brightness(105%);
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(10px);
+            background: linear-gradient(180deg, rgba(11, 15, 20, .8), rgba(11, 15, 20, .35));
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        nav {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-weight: 700;
+            letter-spacing: .5px
+        }
+
+        .dot {
+            color: var(--accent)
+        }
+
+        .links a {
+            color: var(--muted);
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: 500;
+            transition: 200ms;
+        }
+
+        .links a:hover {
+            color: var(--text)
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 64px 18px
+        }
+
+        .hero {
+            min-height: 72svh;
+            display: grid;
+            align-items: center;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 32px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .02));
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            margin: 14px 0 8px;
+            line-height: 1.15;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, .45);
+        }
+
+        .typing {
+            color: var(--accent);
+            font-weight: 700;
+            border-right: 2px solid var(--accent);
+            padding-right: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .lead {
+            color: #cfe3ff;
+            max-width: 58ch
+        }
+
+        .hero-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02));
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: var(--radius);
+            box-shadow: var(--glow);
+            padding: 24px;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .hero-card .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px
+        }
+
+        .chip {
+            font-size: 12px;
+            color: var(--muted);
+            border: 1px solid rgba(255, 255, 255, .08);
+            padding: 6px 10px;
+            border-radius: 999px
+        }
+
+        .stat {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+            color: #d7f8ff
+        }
+
+        section h2 {
+            font-size: clamp(24px, 3.5vw, 34px);
+            margin: 0 0 8px
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 0 0 28px
+        }
+
+        .grid {
+            display: grid;
+            gap: 18px
+        }
+
+        .grid.cards {
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .02));
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            padding: 20px;
+            transition: transform .25s ease, border-color .25s;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(75, 225, 255, .35)
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 12px;
+            color: #cfe3ff;
+            border: 1px dashed rgba(255, 255, 255, .15);
+            padding: 4px 8px;
+            border-radius: 999px;
+            margin-right: 6px;
+            margin-bottom: 6px
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .skills .tag {
+            border-style: solid;
+            border-color: rgba(75, 225, 255, .25)
+        }
+
+        .cta {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 18px;
+            text-decoration: none;
+            color: #00131a;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            font-weight: 700;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 8px 40px rgba(75, 225, 255, .25);
+        }
+
+        .cta.secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, .12)
+        }
+
+        footer {
+            padding: 28px 18px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        /* Revelado al scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: 600ms ease
+        }
+
+        .reveal.show {
+            opacity: 1;
+            transform: none
+        }
+
+        @media (max-width:960px) {
+            .hero {
+                grid-template-columns: 1fr;
+                min-height: unset
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <header>
+        <nav aria-label="principal">
+            <div class="brand">Alejandro <span class="dot">•</span> Portafolio</div>
+            <div class="links">
+                <a href="#sobre-mi">Sobre mí</a>
+                <a href="#experiencia">Experiencia</a>
+                <a href="#proyectos">Proyectos</a>
+                <a href="#habilidades">Habilidades</a>
+                <a href="#contacto">Contacto</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- HERO -->
+        <section class="hero">
+            <div>
+                <span class="badge">Disponible para proyectos • Innovación & Infraestructura</span>
+                <h1>Hola, soy <strong>Alejandro Mayo Narváez</strong><br><span class="typing" id="typing">Ingeniero en
+                        Sistemas</span></h1>
+                <p class="lead">
+                    Desarrollador y especialista en infraestructura con experiencia en aplicaciones móviles, RA/RV, IA,
+                    sistemas web y operación de redes. Combino creatividad y precisión técnica para entregar soluciones
+                    robustas, seguras y de alto impacto.
+                </p>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:10px">
+                    <a class="cta" href="#proyectos">Ver proyectos</a>
+                    <a class="cta secondary" href="#contacto">Contactarme</a>
+                </div>
+            </div>
+            <aside class="hero-card" id="tilt">
+                <div class="row">
+                    <span class="chip">Perfil técnico</span>
+                    <span class="stat">+3 años creando soluciones</span>
+                </div>
+                <div class="mono">
+                    <pre style="margin:0; white-space:pre-wrap">
+nombre: "Alejandro Mayo Narváez"
+rol: "Ingeniero en Sistemas"
+stack: ["Web","Móvil","RA/RV","IA","Redes"]
+enfoque: "Innovación & Confiabilidad"
+ubicación: "México"
+</pre>
+                </div>
+            </aside>
+        </section>
+
+        <!-- SOBRE MI -->
+        <section id="sobre-mi" class="reveal">
+            <h2>Sobre mí</h2>
+            <p class="sub">
+                Ingeniero en Sistemas con perfil híbrido: desarrollo de software (web, móvil, RA/RV, IA) e
+                infraestructura TI (redes, cableado, equipos de comunicación).
+                Me motiva crear experiencias útiles y escalables, con código limpio y despliegues confiables.
+            </p>
+            <div class="grid cards">
+                <div class="card">
+                    <h3>Desarrollo</h3>
+                    <p>Aplicaciones móviles y sistemas web para instituciones y empresas. Experiencias inmersivas para
+                        museos y educación (RA/RV). Integraciones y APIs.</p>
+                    <div>
+                        <span class="tag">PHP</span><span class="tag">JS</span><span class="tag">HTML/CSS</span><span
+                            class="tag">Unity</span><span class="tag">Bootstrap</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Infraestructura</h3>
+                    <p>Instalación, configuración y mantenimiento de routers, ONTs, switches y redes LAN/WAN. Cableado
+                        estructurado y pruebas de continuidad.</p>
+                    <div>
+                        <span class="tag">Routers</span><span class="tag">VLANs</span><span class="tag">ONT</span><span
+                            class="tag">Wireshark</span><span class="tag">TCP/IP</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Resultados</h3>
+                    <p>Soluciones con foco en disponibilidad, rendimiento y seguridad, documentadas y listas para
+                        crecer.</p>
+                    <div>
+                        <span class="tag">Escalabilidad</span><span class="tag">SLA</span><span
+                            class="tag">Optimización</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPERIENCIA -->
+        <section id="experiencia" class="reveal" style="margin-top:54px">
+            <h2>Experiencia</h2>
+            <p class="sub">Desarrollo de software + Ingeniería de campo en TI. Integración de soluciones digitales con
+                infraestructura física.</p>
+            <div class="grid cards">
+                <article class="card">
+                    <h3>Ingeniero de Campo TI — Compusof México</h3>
+                    <p>
+                        Atención de incidencias en sitio, configuración y migración de equipos de comunicación (routers,
+                        ONTs, switches, modems) para
+                        entornos bancarios y corporativos: BBVA, Santander, Scotiabank, HSBC, Banco Azteca, Bancoopel,
+                        Walmart, Aurrerá y Sam’s Club.
+                        Proyectos clave: migración de RTs en ATMs y reconfiguración de redes en sedes principales
+                        (VLANs, LAN/WAN, TCP/IP, cableado).
+                    </p>
+                    <div>
+                        <span class="tag">Routers/RT</span><span class="tag">VLANs</span><span
+                            class="tag">LAN/WAN</span><span class="tag">GPON/ONT</span><span
+                            class="tag">Wireshark</span>
+                    </div>
+                </article>
+                <article class="card">
+                    <h3>Desarrollador Full Stack — Proyectos institucionales</h3>
+                    <p>
+                        Sistemas web para Fiscalía General del Estado de Guerrero y Constructora Lemus y Asociados (PHP,
+                        JS, Bootstrap),
+                        optimizando registro de fichas de búsqueda, gestión de proyectos, recibos y tareas.
+                    </p>
+                    <div>
+                        <span class="tag">PHP</span><span class="tag">JavaScript</span><span
+                            class="tag">Bootstrap</span><span class="tag">MySQL</span>
+                    </div>
+                </article>
+                <article class="card">
+                    <h3>XR/IA — Educación y Museos</h3>
+                    <p>
+                        Dinoraw (RA + IA) en Play Store: aprendizaje interactivo para primaria. Experiencia VR para
+                        museo: recorrido 3D de dinosaurios.
+                    </p>
+                    <div>
+                        <span class="tag">AR</span><span class="tag">VR</span><span class="tag">Unity</span><span
+                            class="tag">Computer Vision</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- PROYECTOS -->
+        <section id="proyectos" class="reveal" style="margin-top:54px">
+            <h2>Proyectos</h2>
+            <p class="sub">Una muestra de trabajos que combinan creatividad, ingeniería y entrega confiable.</p>
+            <div class="grid cards" >
+                <div class="card">
+                    <h3>Museo — Experiencia VR</h3>
+                    <img src="RV.png" alt="Captura del proyecto Dinoraw" style="width:100%;border-radius:10px;margin-bottom:10px;">
+                    <p>Recorrido inmersivo con 9 dinosaurios modelados/animados. Flujo de 2 minutos con guía visual y
+                        audio.</p>
+                    <div><span class="tag">VR</span><span class="tag">3D</span><span class="tag">UX</span></div>
+                </div>
+
+                <div class="card">
+                    <h3>Dinoraw — AR + IA</h3>
+                    <img src="Dino.png" alt="Captura del proyecto Dinoraw" style="width:50%;border-radius:10px;margin-bottom:10px;">
+                    <p>App educativa con realidad aumentada e IA para aprendizaje visual en primaria. Contenido
+                        interactivo y medición de progreso.</p>
+                    <div><span class="tag">Android</span><span class="tag">Unity</span><span class="tag">AR</span><span
+                            class="tag">IA</span></div>
+                </div>
+
+                <div class="card">
+                    <h3>Sistemas Web Institucionales</h3>
+                    <img src="Fiscalia.png" alt="Captura del proyecto Dinoraw" style="width:100%;border-radius:10px;margin-bottom:10px;">
+                    <p>Plataformas para Fiscalía y Constructora Lemus: gestión de fichas, proyectos, tareas y recibos
+                        con paneles y roles.</p>
+                    <div><span class="tag">PHP</span><span class="tag">MySQL</span><span class="tag">Bootstrap</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HABILIDADES -->
+        <section id="habilidades" class="reveal" style="margin-top:54px">
+            <h2>Habilidades</h2>
+            <p class="sub">Tecnologías y competencias que uso para entregar soluciones de principio a fin.</p>
+            <div class="skills">
+                <span class="tag">PHP</span><span class="tag">JavaScript</span><span class="tag">HTML/CSS</span><span
+                    class="tag">Bootstrap</span>
+                <span class="tag">Unity</span><span class="tag">AR/VR</span><span class="tag">AI</span><span
+                    class="tag">MySQL</span>
+                <span class="tag">Routers</span><span class="tag">Switches</span><span class="tag">VLANs</span><span
+                    class="tag">TCP/IP</span>
+                <span class="tag">ONT/GPON</span><span class="tag">Wireshark</span><span
+                    class="tag">Cableado</span><span class="tag">SLA</span>
+            </div>
+        </section>
+
+        <!-- CONTACTO -->
+        <section id="contacto" class="reveal" style="margin-top:54px">
+            <h2>Contacto</h2>
+            <p class="sub">¿Tienes un proyecto? Hablemos.</p>
+            <div class="grid cards" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+                <div class="card">
+                    <h3>Enlaces</h3>
+                    <p>
+                        <strong>Correo:</strong> <a href="#">alejandromayonarvaez@gmail.com</a><br>
+                        <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/ingeamn/" target="_blank" rel="noopener">https://www.linkedin.com/in/ingeamn/</a><br>
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Servicios</h3>
+                    <p>Desarrollo web/móvil • RA/RV • Integraciones • Redes y migraciones • Soporte e infraestructura.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>© <span id="year"></span> Alejandro Mayo Narváez · Ingeniero en Sistemas</footer>
+
+    <script>
+        // Año dinámico
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        /* === Fondo de Partículas en Canvas (red digital reactiva) === */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        let W, H, particles = [], mouse = { x: null, y: null };
+        const COUNT = 110;           // cantidad base
+        const MAX_LINK_DIST = 140;   // distancia para conectar líneas
+        const SPEED = 0.6;
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+            if (particles.length === 0) {
+                const n = Math.floor(COUNT * (W * H) / (1920 * 1080));
+                for (let i = 0; i < n; i++) {
+                    particles.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        vx: (Math.random() - .5) * SPEED,
+                        vy: (Math.random() - .5) * SPEED,
+                        r: Math.random() * 1.8 + .6,
+                    });
+                }
+            }
+        }
+        resize();
+        window.addEventListener('resize', () => { particles = []; resize(); });
+
+        canvas.addEventListener('mousemove', e => {
+            mouse.x = e.clientX; mouse.y = e.clientY;
+        });
+        canvas.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+
+        function step() {
+            ctx.clearRect(0, 0, W, H);
+
+            // Mover y rebotar
+            for (const p of particles) {
+                p.x += p.vx; p.y += p.vy;
+
+                // Atracción sutil al mouse
+                if (mouse.x !== null) {
+                    const dx = mouse.x - p.x, dy = mouse.y - p.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d < 160) {
+                        p.vx += (dx / d) * 0.002;
+                        p.vy += (dy / d) * 0.002;
+                    }
+                }
+
+                if (p.x < 0 || p.x > W) p.vx *= -1;
+                if (p.y < 0 || p.y > H) p.vy *= -1;
+            }
+
+            // Enlaces
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const a = particles[i], b = particles[j];
+                    const dx = a.x - b.x, dy = a.y - b.y, dist = dx * dx + dy * dy;
+                    if (dist < MAX_LINK_DIST * MAX_LINK_DIST) {
+                        const o = 1 - (Math.sqrt(dist) / MAX_LINK_DIST);
+                        ctx.beginPath();
+                        const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+                        g.addColorStop(0, 'rgba(75,225,255,' + (0.12 * o) + ')');
+                        g.addColorStop(1, 'rgba(168,107,255,' + (0.10 * o) + ')');
+                        ctx.strokeStyle = g;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    }
+                }
+            }
+            // Partículas
+            for (const p of particles) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(180,235,255,.85)';
+                ctx.fill();
+                // Halo suave
+                const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
+                grd.addColorStop(0, 'rgba(75,225,255,.18)');
+                grd.addColorStop(1, 'rgba(75,225,255,0)');
+                ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 6, 0, Math.PI * 2); ctx.fill();
+            }
+            requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+
+        /* === Efecto de escritura en el título === */
+        const roles = [
+            "Ingeniero en Sistemas",
+            "Desarrollador Full Stack",
+            "XR (RA/RV) & IA",
+            "Infraestructura y Redes"
+        ];
+        let idx = 0, pos = 0, dir = 1, pause = 0;
+        const typing = document.getElementById('typing');
+        function type() {
+            if (pause > 0) { pause--; return; }
+            const target = roles[idx];
+            typing.textContent = target.slice(0, pos);
+            pos += dir;
+            if (pos === target.length + 1) { dir = -1; pause = 18; }
+            if (pos === 0) { dir = 1; idx = (idx + 1) % roles.length; pause = 12; }
+        }
+        setInterval(type, 80);
+
+        /* === Revelado al hacer scroll (sin librerías) === */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('show'); observer.unobserve(e.target); }
+            })
+        }, { threshold: .12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        /* === Tilt 3D en la tarjeta del hero === */
+        const tilt = document.getElementById('tilt');
+        tilt.addEventListener('mousemove', (e) => {
+            const r = tilt.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const dx = (e.clientX - cx) / r.width;
+            const dy = (e.clientY - cy) / r.height;
+            tilt.style.transform = `rotateY(${dx * 10}deg) rotateX(${-dy * 10}deg)`;
+        });
+        tilt.addEventListener('mouseleave', () => { tilt.style.transform = 'rotateY(0) rotateX(0)' });
+    </script>
+</body>
+
+</html>
